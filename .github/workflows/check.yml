@@ -21,7 +21,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Install browser (retries if Ubuntu's download servers hiccup)
+        run: |
+          pip install playwright
+          for i in 1 2 3; do python -m playwright install --with-deps chromium && exit 0; echo "install failed, retry $i"; sleep 60; done; exit 1
       - run: python -u .github/check_app.py ${{ github.event.inputs.mode || 'wake' }}
       - name: Show page text
         if: always()
